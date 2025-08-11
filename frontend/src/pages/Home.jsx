@@ -1,14 +1,13 @@
 // src/pages/Home.jsx
-import { useEffect, useState } from 'react';
-import { useAuth } from '../context/AuthContext'; // ✅ Correct: hook from context
-import PostCard from '../components/PostCard';     // ✅ Correct: PostCard is in components/
-import API from '../services/api';                // ✅ Standard import
-import Post from '../componets/Post';
+import { useEffect, useState } from "react";
+import { useAuth } from "../context/AuthContext";
+import API from "../services/api";
+import Post from "../componets/Post"; // ✅ now matches renamed file
 
 export default function Home() {
   const { user } = useAuth();
   const [posts, setPosts] = useState([]);
-  const [text, setText] = useState('');
+  const [text, setText] = useState("");
   const [image, setImage] = useState(null);
 
   useEffect(() => {
@@ -17,32 +16,31 @@ export default function Home() {
 
   const loadPosts = async () => {
     try {
-      const res = await API.get('/posts');
+      const res = await API.get("/posts");
       setPosts(res.data);
     } catch (err) {
-      console.error('Failed to load posts:', err);
+      console.error("Failed to load posts:", err);
     }
   };
 
   const handleSubmit = async (e) => {
     e.preventDefault();
     const formData = new FormData();
-    formData.append('text', text);
-    if (image) formData.append('image', image);
+    formData.append("text", text);
+    if (image) formData.append("image", image);
 
     try {
-      await API.post('/posts', formData);
-      setText('');
+      await API.post("/posts", formData);
+      setText("");
       setImage(null);
-      loadPosts(); // Refresh posts
+      loadPosts();
     } catch (err) {
-      alert('Failed to create post');
+      alert("Failed to create post");
     }
   };
 
   return (
     <div className="max-w-2xl mx-auto p-4">
-      {/* Post creation form (only if logged in) */}
       {user && (
         <form onSubmit={handleSubmit} className="mb-6">
           <textarea
@@ -67,7 +65,6 @@ export default function Home() {
         </form>
       )}
 
-      {/* Render posts */}
       {posts.length > 0 ? (
         posts.map((post) => (
           <Post key={post._id} post={post} refresh={loadPosts} />
